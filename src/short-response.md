@@ -17,6 +17,7 @@ How would you explain to a budding developer what the drawbacks of using factory
 
 ## Response 1
 
+Using **factory functions** instead of **classes** may return methods and objects the same, however the latter is more efficient. This is because factory functions recreate the methods specifically for every **instance**. Classes however, reuse the same **functions** for different instances with different bits of data. This is more efficient when we want to use the same traits across different instances.
 
 ---
 
@@ -26,6 +27,40 @@ Explain what factors you should consider when deciding to make a property/method
 
 ## Response 2
 
+When you want to decide whether or not to make a **property or method** **private** you should think of whether you want it to be accessible outside of the class or not. Making it private would protect the **data** inside the **object** and enforce **encapsulation** on it so other code can't change or rely on it.
+An example is:
+
+```js
+class BankAccount {
+  #balance;
+
+  constructor(firstName,lastName,balance=0){
+    this.firstName = firstName;
+    this.lastName = lastName;
+    this.#balance = balance;
+  }
+
+  deposit(amount) {
+    this.#balance += amount;
+    return `Your balance is $${this.#balance.toFixed(2)}`
+  }
+
+  withdraw(amount) {
+    if (amount < this.#balance) {
+      this.#balance -= amount;
+      return `Your balance is $${this.#balance.toFixed(2)}.`
+    }
+    return `You do not have enough funds.`
+  }
+
+  showBalance() {
+    return `Your balance is $${this.#balance.toFixed(2)}`
+  }
+}
+const myAccount = new BankAccount(John,Doe,100);
+console.log(myAccount.#balance) //Prints an error because balance is private.
+myAccount.showBalance() //Prints Your balance is $100
+```
 
 ---
 
@@ -34,6 +69,50 @@ Explain what factors you should consider when deciding to make a property/method
 Explain what factors you should consider when deciding to make a property/method static? Provide an example to support your response.
 
 ## Response 3
+
+When you want to decide whether or not to make a **property or method** `static` you should think of whether you want every **instance** of a class or their **data** to be accessible.
+
+An example is:
+
+```js
+class BankAccount {
+  static holdings = [];
+  #balance;
+
+  constructor(firstName,lastName,balance=0){
+    this.firstName = firstName;
+    this.lastName = lastName;
+    this.#balance = balance;
+    BankAccount.holdings.push(this);
+  }
+
+  deposit(amount) {
+    this.#balance += amount;
+    return `Your balance is $${this.#balance.toFixed(2)}`
+  }
+
+  withdraw(amount) {
+    if (amount < this.#balance) {
+      this.#balance -= amount;
+      return `Your balance is $${this.#balance.toFixed(2)}.`
+    }
+    return `You do not have enough funds.`
+  }
+
+  showBalance() {
+    return `Your balance is $${this.#balance.toFixed(2)}`
+  }
+
+  static getTotalHoldings() {
+    return BankAccount.holdings.reduce((acc,hold) => acc + hold.#balance, 0);
+  }
+}
+
+const Ben = new BankAccount("Ben","S",100);
+const Gonzalo = new BankAccount("Gonzalo","Guy",1000);
+const Mark = new BankAccount("Mark","Aldas",10000000);
+console.log(BankAccount.getTotalHoldings()) // Print 10001100
+````
 
 ---
 
@@ -56,3 +135,7 @@ class Vault {
 Identify what the mistake is, explain why it is a problem, and suggest a way to fix it.
 
 ## Response 4
+
+This `class Vault` actually has a method that is very deadly to the `secrets` **array**. Instead of returning a copy of the private **array** it returns the **reference**, which we don't want anything other than the **instance** to have access to.
+
+A way to fix this is to, instead of directly returning the **array**, we can return a copy. A good way to do this is to use the **spread operator**, `...`, by doing `return [...this.#secrets];` instead of doing `return this.#secrets`. This ensures we get the same result, but cannot **mutate** the **array** outside of what we want it to be mutated by. 
